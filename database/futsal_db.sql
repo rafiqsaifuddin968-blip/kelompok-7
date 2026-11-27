@@ -1,0 +1,15 @@
+DROP DATABASE IF EXISTS futsal_db;
+CREATE DATABASE IF NOT EXISTS futsal_db; USE futsal_db;
+CREATE TABLE akun(id_akun INT AUTO_INCREMENT PRIMARY KEY,nama VARCHAR(100) NOT NULL,email VARCHAR(100) UNIQUE NOT NULL,password VARCHAR(255) NOT NULL,role ENUM('admin','penyewa') NOT NULL);
+CREATE TABLE admin(id_admin INT AUTO_INCREMENT PRIMARY KEY,id_akun INT NOT NULL,hak_akses VARCHAR(50) DEFAULT 'penuh',FOREIGN KEY(id_akun) REFERENCES akun(id_akun));
+CREATE TABLE penyewa(id_penyewa INT AUTO_INCREMENT PRIMARY KEY,id_akun INT NOT NULL,no_hp VARCHAR(20),FOREIGN KEY(id_akun) REFERENCES akun(id_akun));
+CREATE TABLE lapangan(id_lapangan INT AUTO_INCREMENT PRIMARY KEY,nama_lapangan VARCHAR(100) NOT NULL,harga_per_jam DECIMAL(12,2) NOT NULL,jenis ENUM('vinyl','sintesis') NOT NULL,diskon DECIMAL(5,2) DEFAULT 0,biaya_perawatan DECIMAL(12,2) DEFAULT 0);
+CREATE TABLE jadwal(id_jadwal INT AUTO_INCREMENT PRIMARY KEY,lapangan_id INT NOT NULL,tanggal DATE NOT NULL,jam_mulai TIME NOT NULL,jam_selesai TIME NOT NULL,tersedia TINYINT(1) DEFAULT 1,FOREIGN KEY(lapangan_id) REFERENCES lapangan(id_lapangan));
+CREATE TABLE reservasi(id_reservasi INT AUTO_INCREMENT PRIMARY KEY,penyewa_id INT NOT NULL,jadwal_id INT NOT NULL,tanggal_main DATE NOT NULL,durasi INT NOT NULL,total_biaya DECIMAL(12,2) NOT NULL,status ENUM('aktif','batal') DEFAULT 'aktif',FOREIGN KEY(penyewa_id) REFERENCES penyewa(id_penyewa),FOREIGN KEY(jadwal_id) REFERENCES jadwal(id_jadwal));
+CREATE TABLE perlengkapan(id_perlengkapan INT AUTO_INCREMENT PRIMARY KEY,nama VARCHAR(100) NOT NULL,harga_sewa DECIMAL(12,2) NOT NULL);
+CREATE TABLE detail_sewa(id INT AUTO_INCREMENT PRIMARY KEY,reservasi_id INT NOT NULL,perlengkapan_id INT NOT NULL,jumlah INT NOT NULL,subtotal DECIMAL(12,2) NOT NULL,FOREIGN KEY(reservasi_id) REFERENCES reservasi(id_reservasi),FOREIGN KEY(perlengkapan_id) REFERENCES perlengkapan(id_perlengkapan));
+CREATE TABLE pembayaran(id_pembayaran INT AUTO_INCREMENT PRIMARY KEY,reservasi_id INT NOT NULL,metode VARCHAR(30),jumlah DECIMAL(12,2) NOT NULL,status ENUM('belum','lunas') DEFAULT 'belum',FOREIGN KEY(reservasi_id) REFERENCES reservasi(id_reservasi));
+INSERT INTO akun(nama,email,password,role) VALUES('Admin','admin@futsal.test','$6$JO.8P8VXcw/O1eAG$K3RPF3MyjBBhPMsOArWBuarYv4ABIC2G03nE.9ikN6okbpjzyHeVe6KV4TRKylcPJBRp1srVlRuthQWlYijqf.','admin'),('Budi','budi@mail.test','$6$4JQRxKEeizXqPSpU$gHzr64UdIZMbNfWE6ehJ98j6brhTv6b01rCQEY/aHW3GsSZWMQkaXbALD4jPDublMyM2qXzAGg/0P/mFADNTP0','penyewa'),('Sari','sari@mail.test','$6$99lVO4yvOs3vY9nY$W5b9jONgZuxCUkVcqwng4kgrKUf2KDk5N2aZV/bi2T6XJGBmGfZ1pzLwCZWyheGPOg0i3e6YZECMbriKBNVzZ/','penyewa');
+INSERT INTO admin(id_akun) VALUES(1); INSERT INTO penyewa(id_akun,no_hp) VALUES(2,'081234567890'),(3,'081298765432');
+INSERT INTO lapangan(nama_lapangan,harga_per_jam,jenis,diskon,biaya_perawatan) VALUES('Lapangan A',100000,'vinyl',10,0),('Lapangan B',120000,'sintesis',0,15000);
+INSERT INTO perlengkapan(nama,harga_sewa) VALUES('Bola Futsal',15000),('Rompi (set)',20000),('Sepatu Futsal',25000);
